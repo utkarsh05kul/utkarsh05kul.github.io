@@ -1117,6 +1117,36 @@ if (typeof window !== "undefined") window.PCB = PCB;
 // Delete this block when you use the library in your own pages.
 // ------------------------------------------------------------------
 
+function positionSwitchAlert() {
+    let badge = document.getElementById("switch-alert");
+    if (document.body.classList.contains("switch-clicked") || document.body.classList.contains("lamp-on")) {
+        if (badge) badge.classList.add("hidden");
+        return;
+    }
+
+    const isMobile = window.innerWidth <= 780;
+    const sw = document.querySelector(isMobile ? "#pcb-mobile .pcb-component-switch" : "#pcb .pcb-component-switch");
+    if (!sw) return;
+
+    const rect = sw.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) return;
+
+    if (!badge) {
+        badge = document.createElement("div");
+        badge.id = "switch-alert";
+        badge.className = "switch-alert";
+        badge.setAttribute("aria-hidden", "true");
+        badge.innerHTML = "<span>!</span>";
+        document.body.appendChild(badge);
+    }
+
+    const cx = rect.left + rect.width / 2 + window.scrollX;
+    const top = rect.top + window.scrollY - 50;
+    badge.style.left = `${cx}px`;
+    badge.style.top = `${top}px`;
+    badge.classList.remove("hidden");
+}
+
 function bindSwitchHandler(svgEl) {
     if (!svgEl || svgEl.dataset.switchBound === "1") return;
     svgEl.dataset.switchBound = "1";
@@ -1124,7 +1154,10 @@ function bindSwitchHandler(svgEl) {
     svgEl.addEventListener("componentClick", (e) => {
         if (e.detail.name === "switch") {
             const on = e.detail.active;
+            document.body.classList.add("switch-clicked");
             document.body.classList.toggle("lamp-on", on);
+            const badge = document.getElementById("switch-alert");
+            if (badge) badge.classList.add("hidden");
 
             document.querySelectorAll(
                 "#pcb .pcb-component-led, #pcb .pcb-component-lamp, " +
@@ -1308,19 +1341,38 @@ function drawMobileCircuit({ instant = false } = {}) {
     pcb.left(45).forward(42).left(45).forward(90);
     pcb.penUp();
 
-    // Minimal trace down the outer right edge of #reach, exiting cleanly off the left edge above the footer & gear
+    // Minimal right-edge trace strictly BELOW #tech jar (never overlapping the jar), exiting left above footer
+    const techEl = document.getElementById("tech");
     const footerEl = document.querySelector(".site-footer");
     const svgScale = 480 / (svgEl.getBoundingClientRect().width || window.innerWidth);
-    const reachTraceY = Math.max(mpTraceY + 560, 2880);
+    const techBottomY = techEl
+        ? Math.round((getMobileLayoutTop(techEl) + techEl.offsetHeight + 18) * svgScale)
+        : Math.max(mpTraceY + 560, 2880);
+    const reachTraceY = Math.max(mpTraceY + 560, techBottomY);
     const bottomRailY = footerEl
         ? Math.max(reachTraceY + 260, Math.round((getMobileLayoutTop(footerEl) - 18) * svgScale))
-        : reachTraceY + 620;
-    const reachDrop = Math.max(100, bottomRailY - reachTraceY - 60 - 80);
+        : reachTraceY + 520;
+    const totalSpan = Math.max(260, bottomRailY - reachTraceY);
+    const seg1Len = Math.max(32, Math.round(totalSpan * 0.28));
+    const reenterY = reachTraceY + Math.round(totalSpan * 0.50);
+    const seg2Avail = Math.max(90, bottomRailY - reenterY - 82);
+    const seg2PartA = Math.max(22, Math.round(seg2Avail * 0.26));
+    const seg2PartB = Math.max(22, Math.round(seg2Avail * 0.26));
 
-    pcb.moveTo(480, reachTraceY).setHeading(180).penDown().mark("m-reach");
-    pcb.forward(24).left(45).forward(42).left(45);
-    pcb.forward(reachDrop / 2).capacitor("").forward(reachDrop / 2);
-    pcb.right(45).forward(42).right(45).forward(400);
+    // Segment 1: enters tightly near right edge, resistor on short drop, turns out off-screen right
+    pcb.moveTo(480, reachTraceY).setHeading(180).penDown().mark("m-reach-top");
+    pcb.forward(12).left(45).forward(26).left(45);
+    pcb.forward(seg1Len * 0.45).resistor("").forward(seg1Len * 0.55);
+    pcb.left(45).forward(26).left(45).forward(28);
+    pcb.penUp();
+
+    // Segment 2: re-enters tightly from right edge, capacitor + small jog + diode, exits cleanly off left edge above footer
+    pcb.moveTo(480, reenterY).setHeading(180).penDown().mark("m-reach-bottom");
+    pcb.forward(12).left(45).forward(26).left(45);
+    pcb.forward(seg2PartA).forward(seg2PartB);
+    pcb.right(45).forward(18).left(45);
+    pcb.forward(22).diode("").forward(40);
+    pcb.right(45).forward(28).right(45).forward(440);
     pcb.penUp();
 
     pcb.draw(instant ? 0 : 3.0);
@@ -1394,6 +1446,7 @@ function initResponsiveCircuit() {
                 document.dispatchEvent(new CustomEvent("pcb:redrawn"));
             }
         }
+        requestAnimationFrame(positionSwitchAlert);
     };
 
     renderForViewport();
@@ -1405,16 +1458,21 @@ function initResponsiveCircuit() {
 
     // Re-center the mobile switch/lamp once async portrait finishes sizing the page
     const relayoutMobile = () => {
-        if (!mobileMQ.matches || !mobileDrawn) return;
-        const svgEl = document.getElementById("pcb-mobile");
-        if (!svgEl) return;
-        const nextY = computeMobileSwitchY(svgEl);
-        if (mobileSwitchY === null || Math.abs(nextY - mobileSwitchY) > 12) {
-            drawMobileCircuit({ instant: true });
+        if (mobileMQ.matches && mobileDrawn) {
+            const svgEl = document.getElementById("pcb-mobile");
+            if (svgEl) {
+                const nextY = computeMobileSwitchY(svgEl);
+                if (mobileSwitchY === null || Math.abs(nextY - mobileSwitchY) > 12) {
+                    drawMobileCircuit({ instant: true });
+                }
+            }
         }
+        requestAnimationFrame(positionSwitchAlert);
     };
     window.addEventListener("pcb:relayout", relayoutMobile);
     window.addEventListener("resize", relayoutMobile);
+    window.addEventListener("load", () => requestAnimationFrame(positionSwitchAlert));
+    document.addEventListener("pcb:redrawn", () => requestAnimationFrame(positionSwitchAlert));
 }
 
 if (document.readyState === "loading") {

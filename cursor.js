@@ -116,7 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // 3. Scroll-reveal animation for lower sections and project cards
-    const revealTargets = document.querySelectorAll("#wiam, #wido, #mp, #reach, .project-card");
+    const revealTargets = document.querySelectorAll("#wiam, #wido, #mp, #tech, #reach, .project-card");
     revealTargets.forEach((el) => el.classList.add("reveal"));
 
     const observer = new IntersectionObserver((entries) => {
@@ -223,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // 6. Reliable section-by-section scrolling (precision trackpad + mouse wheel)
-    const sections = Array.from(document.querySelectorAll(".hero-section, #wiam, #wido, #mp, #reach, .site-footer"));
+    const sections = Array.from(document.querySelectorAll(".hero-section, #wiam, #wido, #mp, #tech, #reach, .site-footer"));
     let currentIdx = 0;
     let isAnimating = false;
     let inGesture = false;
