@@ -223,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // 6. Reliable section-by-section scrolling (precision trackpad + mouse wheel)
-    const sections = Array.from(document.querySelectorAll(".hero-section, #wiam, #wido, #mp, #reach"));
+    const sections = Array.from(document.querySelectorAll(".hero-section, #wiam, #wido, #mp, #reach, .site-footer"));
     let currentIdx = 0;
     let isAnimating = false;
     let inGesture = false;
@@ -236,6 +236,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function getTargetY(idx) {
         const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
         if (idx <= 0) return 0;
+        if (idx >= sections.length - 1) return maxScroll;
         const rect = sections[idx].getBoundingClientRect();
         const y = Math.round(rect.top + window.scrollY - 60);
         return Math.max(0, Math.min(maxScroll, y));
