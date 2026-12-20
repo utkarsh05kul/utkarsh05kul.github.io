@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Utkarsh Kulshrestha - Portfolio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Metal+Mania&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="ambient-bg">
+    <div class="ambient-glow glow-purple"></div>
+    <div class="ambient-glow glow-red"></div>
+    <div class="ambient-glow glow-olive"></div>
+
+    <canvas id="particles"></canvas>
+    </div> 
+
+    <svg id="pcb" viewBox="0 0 1200 400"></svg>
+    <script src="pcb.js"></script>
+
+    <div class="top-socials">
+        <a href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            </svg>
+        </a>
+        <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+                <path d="M4.98 3.5a2.48 2.48 0 1 1 0 4.96 2.48 2.48 0 0 1 0-4.96ZM3 9h4v12H3V9Zm7 0h3.83v1.64h.05c.53-1.01 1.84-2.07 3.79-2.07 4.05 0 4.8 2.67 4.8 6.13V21h-4v-5.58c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95V21h-4V9Z"/>
+            </svg>
+        </a>
+    </div>
+
+    <div class="nav">
+        <a href="#">HOME</a>
+        <a href="#mp">PROJECTS</a>
+        <a href="#reach">CONTACT</a>
+    </div>
+
+    <section class="hero-section">
+        <div class="hero-left">
+            <div class="bod" id="hero">
+                <span class="hero-iam">I AM</span><br>
+                <span class="hero-first">UTKARSH</span><br>
+                <span class="hero-last">Kulshrestha</span>
+            </div>
+
+            <div id="edu" class="bod edu-row">
+                <img src="nitp-logo.webp" alt="NIT Patna Logo" class="edu-logo">
+                <div>
+                    Currently studying <span class="edu-branch">Electonics Engineering</span> in <br>
+                    <span class="edu-school">National Institute of Technology, Patna</span>
+                </div>
+            </div>
+        </div>
+
+        <canvas id="ascii-portrait" class="ascii-portrait"></canvas>
+    </section>
+
+    <div id="wiam" class="section-block">
+        <div class="wiam-layout">
+            <div class="wiam-content">
+                <h1 class="section-heading">WHO AM I ACTUALLY ?</h1>
+
+                <div class="section-copy">
+                    I am Utkarsh Kulshrestha, a student at NIT Patna. ECE 2030 batch. 
+                    I like to build stuff. The process of building helps in many ways from learning new concepts to applying those concepts in real life scenarioes. I code as well. I even draw sometimes. My Journey has just begun and this website will serve as a diary for me. Recording my whole Journey here! 
+                </div>
+            </div>
+
+            <canvas id="ascii-gear" class="ascii-gear" width="260" height="260" aria-hidden="true"></canvas>
+        </div>
+    </div>
+
+    <div id="wido" class="section-block">
+        <canvas class="ascii-gear deco-gear gear-wido-left" data-size="180" data-teeth="10" data-holes="5" data-speed="-0.42" aria-hidden="true"></canvas>
+        <h1 class="section-heading">WHAT I DO ?</h1>
+        <!-- 1. Build Websites and Web Apps -->
+
+        <div class="wido-layout">
+            <div class="wido-list">
+                <div class="wido-line" data-hw="I Design <span>Circuits!</span>">I <span>Code!</span></div>
+                <div class="wido-line" data-hw="I Build <span>PCBs &amp; Schematics!</span>">I Build <span>Websites &amp; Webapps!</span></div>
+                <div class="wido-line" data-hw="I Program <span>Microcontrollers!</span>">I Build <span>Ai Workflows!</span></div>
+                <div class="wido-line" data-hw="I Tinker with <span>Arduino &amp; ESP32!</span>">I use <span>Ai, LLM, APIs and more!</span></div>
+                <div class="wido-line" data-hw="I use <span>Sensors, Modules &amp; Motors!</span>">I <span>Vibe Code.</span></div>
+                <div class="wido-line" data-hw="I Build <span>Embedded Systems.</span>">I Build <span>Programs.</span></div>
+                <div class="wido-line" data-hw="I <span>Prototype Systems.</span>">I even <span>Draw Sometimes!</span></div>
+                <div class="wido-line" data-hw="I Just <span>Love to build!</span>">I make <span>Products.</span></div>
+                <div class="wido-line">I just <span>Love to Build.</span></div>
+            </div>
+
+            <div class="robo-screen" title="Click me!">
+                <pre class="robo-face" id="robo-face"></pre>
+                <svg id="mini-pcb" class="mini-pcb" viewBox="0 0 560 340"></svg>
+            </div>
+        </div>
+    </div>
+
+    <div id="mp" class="section-block">
+        <canvas class="ascii-gear deco-gear gear-mp-right" data-size="290" data-teeth="14" data-holes="6" data-speed="0.26" aria-hidden="true"></canvas>
+        <h1 class="section-heading">My Projects ?</h1>
+
+        <section class="projects">
+
+            <div class="project-card">
+                <img src="p1.webp" alt="Project 1">
+
+                <div class="project-header">
+                    <h2>Built Full-Stack Website for a Coaching Centre in Mathura.</h2>
+                    <a href="https://dhriticlasses.com/" target="_blank" rel="noopener noreferrer" class="project-icon-btn" aria-label="Open Project 1">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                            <polyline points="15 3 21 3 21 9"/>
+                            <line x1="10" y1="14" x2="21" y2="3"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="project-card">
+                <img src="p2.webp" alt="Project 2">
+
+                <div class="project-header">
+                    <h2>LensAnywhere - Circle to Search for Windows.</h2>
+                    <a href="https://github.com/utkarsh05kul/LensAnywhere-Desktop" target="_blank" rel="noopener noreferrer" class="project-icon-btn" aria-label="Open Project 2">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                            <polyline points="15 3 21 3 21 9"/>
+                            <line x1="10" y1="14" x2="21" y2="3"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+        </section>
+    </div>
+
+    <div id="reach" class="section-block">
+        <canvas class="ascii-gear deco-gear gear-reach-left" data-size="210" data-teeth="12" data-holes="6" data-speed="-0.32" aria-hidden="true"></canvas>
+        <h1 class="section-heading">HOW TO REACH ME ?</h1>
+
+        <p class="section-copy">Have an idea, project, or just want to say hi? Drop a message below.</p>
+
+        <form class="reach-form" id="reach-form">
+            <div class="reach-row">
+                <input type="text" name="name" placeholder="Your Name" required>
+                <input type="email" name="email" placeholder="Your Email" required>
+            </div>
+            <textarea name="message" rows="4" placeholder="Your Message..." required></textarea>
+            <div class="reach-actions">
+                <button type="submit" class="reach-btn">Send Message →</button>
+                <span class="reach-status" id="reach-status"></span>
+            </div>
+        </form>
+    </div>
+    <script src="cursor.js"></script>
+    <script>
+        (async function renderAnsiPortrait() {
+            const canvas = document.getElementById("ascii-portrait");
+            if (!canvas) return;
+
+            const text = await (await fetch("./portrait.ans")).text();
+            const lines = text.split(/\r?\n/);
+            const ansiRe = /\x1b\[([0-9;]+)m/g;
+
+            const cells = [];
+            let minX = Infinity, maxX = -1, minY = Infinity, maxY = -1;
+
+            lines.forEach((line, y) => {
+                let x = 0;
+                let color = "#c9c9c9";
+                let last = 0;
+                ansiRe.lastIndex = 0;
+
+                const pushRun = (str) => {
+                    for (let i = 0; i < str.length; i++, x++) {
+                        const ch = str[i];
+                        if (ch !== " ") {
+                            cells.push({ x, y, ch, color });
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                };
+
+                let m;
+                while ((m = ansiRe.exec(line)) !== null) {
+                    if (m.index > last) pushRun(line.slice(last, m.index));
+                    const parts = m[1].split(";");
+                    if (parts[0] === "0") color = "#c9c9c9";
+                    else if (parts[0] === "38" && parts[1] === "2") {
+                        color = `rgb(${parts[2]},${parts[3]},${parts[4]})`;
+                    }
+                    last = ansiRe.lastIndex;
+                }
+                if (last < line.length) pushRun(line.slice(last));
+            });
+
+            if (maxX < minX || maxY < minY) return;
+
+            const rawCols = maxX - minX + 1;
+            const rawRows = maxY - minY + 1;
+            const step = (rawCols > 140 || rawRows > 140) ? 2 : 1;
+            const cols = Math.ceil(rawCols / step);
+            const rows = Math.ceil(rawRows / step);
+
+            // Fit cleanly inside 480x580 while fixing vertical squish (terminal 1:2 cell ratio)
+            const maxW = 480;
+            const maxH = 580;
+            const charRatio = 0.5;
+            const fontSize = Math.min(maxW / (cols * charRatio), maxH / rows);
+            const cellW = fontSize * charRatio;
+            const cellH = fontSize;
+
+            const cssW = Math.ceil(cols * cellW);
+            const cssH = Math.ceil(rows * cellH);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.round(cssW * dpr);
+            canvas.height = Math.round(cssH * dpr);
+            canvas.style.aspectRatio = `${cssW} / ${cssH}`;
+
+            const ctx = canvas.getContext("2d");
+            ctx.scale(dpr, dpr);
+            ctx.font = `${fontSize}px Consolas, "Courier New", monospace`;
+            ctx.textBaseline = "top";
+
+            for (const c of cells) {
+                const dx = c.x - minX;
+                const dy = c.y - minY;
+                if (step > 1 && (dx % step !== 0 || dy % step !== 0)) continue;
+                ctx.fillStyle = c.color;
+                ctx.fillText(c.ch, (dx / step) * cellW, (dy / step) * cellH);
+            }
+
+            window.dispatchEvent(new Event("pcb:relayout"));
+        })();
+    </script>
+</body>
+</html>
