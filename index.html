@@ -1,12 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <meta charset="UTF-8">
     <title>Utkarsh Kulshrestha - Portfolio</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preload" href="fonts/BRITANIC.TTF" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="fonts/georgia.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="fonts/georgiai.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="fonts/space-grotesk-latin-500-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/inter-latin-300-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/consola.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="fonts/consolab.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Metal+Mania&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="ambient-bg">
@@ -18,6 +23,7 @@
     </div> 
 
     <svg id="pcb" viewBox="0 0 1200 400"></svg>
+    <svg id="pcb-mobile" viewBox="0 0 480 900"></svg>
     <script src="pcb.js"></script>
 
     <div class="top-socials">
@@ -156,6 +162,23 @@
             </div>
         </form>
     </div>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <p class="footer-brand">Utkarsh Kulshrestha</p>
+            <p class="footer-copy">Built with curiosity, code &amp; circuits.</p>
+            <div class="footer-links">
+                <a href="#hero">Top</a>
+                <a href="#mp">Projects</a>
+                <a href="#reach">Contact</a>
+                <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            </div>
+            <p class="footer-meta">&copy; 2026 Utkarsh Kulshrestha &middot; NIT Patna</p>
+        </div>
+        <canvas class="ascii-gear footer-gear" data-size="180" data-teeth="12" data-holes="6" data-speed="0.30" aria-hidden="true"></canvas>
+    </footer>
+
     <script src="cursor.js"></script>
     <script>
         (async function renderAnsiPortrait() {
@@ -225,9 +248,15 @@
             canvas.height = Math.round(cssH * dpr);
             canvas.style.aspectRatio = `${cssW} / ${cssH}`;
 
+            if (document.fonts && document.fonts.load) {
+                try {
+                    await document.fonts.load(`${fontSize}px "Consolas"`);
+                } catch (e) { /* continue with loaded font */ }
+            }
+
             const ctx = canvas.getContext("2d");
             ctx.scale(dpr, dpr);
-            ctx.font = `${fontSize}px Consolas, "Courier New", monospace`;
+            ctx.font = `${fontSize}px "Consolas", monospace`;
             ctx.textBaseline = "top";
 
             for (const c of cells) {

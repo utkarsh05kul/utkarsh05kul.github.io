@@ -1,4 +1,62 @@
 
+/* ===== SELF-HOSTED FONTS ===== */
+
+@font-face {
+    font-family: "Inter";
+    src: url("fonts/inter-latin-300-700.woff2") format("woff2");
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: block;
+}
+
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("fonts/space-grotesk-latin-500-700.woff2") format("woff2");
+    font-weight: 500 700;
+    font-style: normal;
+    font-display: block;
+}
+
+@font-face {
+    font-family: "Britannic";
+    src: url("fonts/BRITANIC.TTF") format("truetype");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: block;
+}
+
+@font-face {
+    font-family: "Georgia";
+    src: url("fonts/georgia.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+}
+
+@font-face {
+    font-family: "Georgia";
+    src: url("fonts/georgiai.ttf") format("truetype");
+    font-weight: 400;
+    font-style: italic;
+    font-display: block;
+}
+
+@font-face {
+    font-family: "Consolas";
+    src: url("fonts/consola.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+}
+
+@font-face {
+    font-family: "Consolas";
+    src: url("fonts/consolab.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: block;
+}
+
 .hero-section,
 #wiam,
 #wido,
@@ -13,8 +71,8 @@ body {
     margin: 0;
     background: #08090b;
     color: #c9c9c9;
-    font-family: "Georgia", sans-serif;
-    font-weight: 100;
+    font-family: "Georgia", serif;
+    font-weight: 400;
     overflow-x: hidden;
     position: relative;
     display: flow-root;   /* keeps the nav margin inside body */
@@ -138,7 +196,7 @@ body {
 
 /* Keep website content above background */
 
-body > :not(.ambient-bg):not(#pcb):not(#pcb-highlight):not(.cursor):not(.top-socials):not(.nav):not(script) {
+body > :not(.ambient-bg):not(#pcb):not(#pcb-mobile):not(#pcb-highlight):not(.cursor):not(.top-socials):not(.nav):not(script) {
     position: relative;
     z-index: 2;
 }
@@ -152,7 +210,9 @@ body > :not(.ambient-bg):not(#pcb):not(#pcb-highlight):not(.cursor):not(.top-soc
 }
 
 h1 {
-    font-family: 'Britannic', sans-serif;
+    font-family: "Britannic", sans-serif;
+    font-weight: 400;
+    font-synthesis: none;
 }
 
 .section-block {
@@ -173,7 +233,8 @@ h1 {
 }
 
 /* Size is set in JS in exact CSS px (1 SVG unit = 1 CSS px) */
-#pcb {
+#pcb,
+#pcb-mobile {
     position: absolute;
     top: 0;
     left: 0;
@@ -190,12 +251,18 @@ h1 {
         drop-shadow(var(--wire-sx, 0px) var(--wire-sy, 4px) 6px rgba(0, 0, 0, 0.95));
 }
 
+#pcb-mobile {
+    display: none;
+}
+
 /* Allow hover detection on wires/components without blocking empty space */
-#pcb .pcb-wire path {
+#pcb .pcb-wire path,
+#pcb-mobile .pcb-wire path {
     pointer-events: visibleStroke;
 }
 
-#pcb .pcb-component {
+#pcb .pcb-component,
+#pcb-mobile .pcb-component {
     pointer-events: all;
 }
 
@@ -205,11 +272,19 @@ h1 {
 #pcb .pcb-symbol rect,
 #pcb .pcb-symbol line,
 #pcb .pcb-symbol polygon,
-#pcb .pcb-symbol polyline {
+#pcb .pcb-symbol polyline,
+#pcb-mobile .pcb-wire path,
+#pcb-mobile .pcb-symbol path,
+#pcb-mobile .pcb-symbol circle,
+#pcb-mobile .pcb-symbol rect,
+#pcb-mobile .pcb-symbol line,
+#pcb-mobile .pcb-symbol polygon,
+#pcb-mobile .pcb-symbol polyline {
     stroke: #26282e;
 }
 
-#pcb .pcb-text {
+#pcb .pcb-text,
+#pcb-mobile .pcb-text {
     fill: #26282e;
 }
 
@@ -274,6 +349,12 @@ body.wire-hover .cursor {
     background: rgba(255, 255, 255, 0.18);
 }
 
+@media (hover: none), (pointer: coarse) {
+    .cursor {
+        display: none;
+    }
+}
+
 /* Subtle dark vignette + micro-texture over #pcb (z-index: 1), under content (z-index: 2) */
 body::after {
     content: "";
@@ -292,13 +373,16 @@ body::after {
         );
 }
 
-#pcb .pcb-component-switch:not(.active):hover .pcb-symbol {
+#pcb .pcb-component-switch:not(.active):hover .pcb-symbol,
+#pcb-mobile .pcb-component-switch:not(.active):hover .pcb-symbol {
     opacity: 1;
     filter: drop-shadow(0 0 4px #4899ff);
 }
 
 #pcb .pcb-component-switch.active .pcb-symbol path,
-#pcb .pcb-component-switch.active .pcb-symbol circle {
+#pcb .pcb-component-switch.active .pcb-symbol circle,
+#pcb-mobile .pcb-component-switch.active .pcb-symbol path,
+#pcb-mobile .pcb-component-switch.active .pcb-symbol circle {
     stroke: #4b505c;
 }
 
@@ -313,7 +397,8 @@ body::after {
     }
 }
 
-#pcb .pcb-component-switch .pcb-label {
+#pcb .pcb-component-switch .pcb-label,
+#pcb-mobile .pcb-component-switch .pcb-label {
     fill: #ffd23f;
     font-weight: 700;
     font-size: 16px;
@@ -322,26 +407,35 @@ body::after {
     animation: clickInvite 2.2s ease-in-out infinite;
 }
 
-#pcb .pcb-component-switch.active .pcb-label {
+#pcb .pcb-component-switch.active .pcb-label,
+#pcb-mobile .pcb-component-switch.active .pcb-label {
     fill: #6c727f;
     animation: none;
     filter: none;
 }
 
 #pcb .pcb-component-led.active .pcb-body,
-#pcb .pcb-component-lamp.active .pcb-body {
+#pcb .pcb-component-lamp.active .pcb-body,
+#pcb-mobile .pcb-component-led.active .pcb-body,
+#pcb-mobile .pcb-component-lamp.active .pcb-body {
     fill: #fff3a1;
 }
 
 #pcb .pcb-component-led.active .pcb-symbol path,
 #pcb .pcb-component-led.active .pcb-symbol circle,
 #pcb .pcb-component-lamp.active .pcb-symbol path,
-#pcb .pcb-component-lamp.active .pcb-symbol circle {
+#pcb .pcb-component-lamp.active .pcb-symbol circle,
+#pcb-mobile .pcb-component-led.active .pcb-symbol path,
+#pcb-mobile .pcb-component-led.active .pcb-symbol circle,
+#pcb-mobile .pcb-component-lamp.active .pcb-symbol path,
+#pcb-mobile .pcb-component-lamp.active .pcb-symbol circle {
     stroke: #ffe066;
 }
 
 #pcb .pcb-component-led.active .pcb-symbol,
-#pcb .pcb-component-lamp.active .pcb-symbol {
+#pcb .pcb-component-lamp.active .pcb-symbol,
+#pcb-mobile .pcb-component-led.active .pcb-symbol,
+#pcb-mobile .pcb-component-lamp.active .pcb-symbol {
     filter:
         drop-shadow(0 0 8px #fff3a1)
         drop-shadow(0 0 22px #ffd23f)
@@ -449,7 +543,8 @@ body::after {
     }
 }
 
-#pcb {
+#pcb,
+#pcb-mobile {
     animation: tracePulse 6s ease-in-out infinite;
 }
 
@@ -470,7 +565,8 @@ body::after {
     }
 }
 
-#pcb .pcb-pulse {
+#pcb .pcb-pulse,
+#pcb-mobile .pcb-pulse {
     fill: #ff3b4e;
     pointer-events: none;
     filter:
@@ -694,7 +790,7 @@ body.scrolled .nav {
 
 .robo-face {
     margin: 0;
-    font-family: "Consolas", "Courier New", monospace;
+    font-family: "Consolas", monospace;
     font-size: clamp(12px, 1.45vw, 22px);
     line-height: 1.2;
     letter-spacing: 0.14em;
@@ -977,6 +1073,8 @@ body.lamp-on #wido .wido-line::before {
 #hero {
     color: #EEEEEE;
     font-family: "Britannic", sans-serif;
+    font-weight: 400;
+    font-synthesis: none;
     font-size: clamp(54px, 7.6vw, 120px);
     line-height: 0.72;
     margin-left: clamp(0px, 5%, 96px);
@@ -1067,6 +1165,76 @@ body.lamp-on #wido .wido-line::before {
     flex-shrink: 0;
 }
 
+/* ===== FOOTER & ROTATING GEAR ===== */
+
+.site-footer {
+    width: min(calc(100% - clamp(64px, 14vw, 320px)), 1120px);
+    margin: clamp(56px, 8vw, 96px) auto clamp(36px, 5vw, 56px);
+    padding-top: clamp(24px, 3vw, 36px);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(16px, 4vw, 40px);
+    box-sizing: border-box;
+    font-family: "Inter", sans-serif;
+}
+
+.footer-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.footer-brand {
+    margin: 0;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(16px, 1.5vw, 20px);
+    font-weight: 700;
+    color: #e6e8ec;
+    letter-spacing: -0.01em;
+}
+
+.footer-copy {
+    margin: 0;
+    font-size: clamp(12.5px, 1.1vw, 14px);
+    color: #8c929e;
+    line-height: 1.5;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-top: 4px;
+}
+
+.footer-links a {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    color: #b4bac4;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.footer-links a:hover {
+    color: #ffffff;
+}
+
+.footer-meta {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: #626873;
+}
+
+.footer-gear {
+    width: clamp(112px, 13vw, 160px);
+    opacity: 0.85;
+    flex-shrink: 0;
+}
+
 /* ===== RESPONSIVE DESKTOP BREAKPOINTS ===== */
 
 @media (max-width: 1120px) {
@@ -1113,18 +1281,178 @@ body.lamp-on #wido .wido-line::before {
 }
 
 @media (max-width: 780px) {
+    /* Swap desktop PCB for the dedicated mobile PCB design */
+    #pcb,
+    #pcb-highlight {
+        display: none !important;
+    }
+
+    #pcb-mobile {
+        display: block;
+    }
+
+    /* Swap navbar (left) and social icons (right) on mobile */
+    .top-socials {
+        top: 14px;
+        left: auto;
+        right: 14px;
+        translate: none;
+        gap: 8px;
+    }
+
+    .top-socials a {
+        width: 32px;
+        height: 32px;
+    }
+
+    .nav {
+        top: 14px;
+        left: 12px;
+        right: auto;
+        padding: 8px 12px;
+        gap: 10px;
+    }
+
+    .nav a {
+        font-size: 11.5px;
+        letter-spacing: 0.06em;
+    }
+
+    /* Mobile hero: overlay name onto the portrait, education line & logo below */
+    .hero-section {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        justify-items: center;
+        align-items: center;
+        width: calc(100% - 32px);
+        min-height: auto;
+        padding-top: 72px;
+        gap: 16px;
+    }
+
+    .hero-left {
+        display: contents;
+    }
+
+    .ascii-portrait {
+        grid-row: 1;
+        grid-column: 1;
+        align-self: center;
+        justify-self: center;
+        width: min(380px, 88vw);
+        margin-top: 0;
+        margin-bottom: -8.5%;
+        clip-path: inset(0 0 8.5% 0);
+        z-index: 1;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 50%, rgba(0, 0, 0, 0.25) 90%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 50%, rgba(0, 0, 0, 0.25) 90%, transparent 100%);
+    }
+
+    #hero {
+        grid-row: 1;
+        grid-column: 1;
+        align-self: end;
+        justify-self: center;
+        position: relative;
+        z-index: 2;
+        width: fit-content;
+        max-width: 90vw;
+        margin: 0 0 clamp(14px, 4vw, 28px);
+        font-size: clamp(42px, 13vw, 68px);
+        line-height: 0.78;
+    }
+
+    #hero span {
+        filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.92)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+    }
+
+    .hero-last {
+        left: 0.55em;
+    }
+
+    #edu {
+        grid-row: 2;
+        grid-column: 1;
+        width: calc(100% - 12px);
+        max-width: 460px;
+        margin: 12px 0 0;
+        justify-content: center;
+        gap: 10px;
+        font-size: clamp(9.5px, 2.7vw, 13.5px);
+        line-height: 1.5;
+        white-space: nowrap;
+    }
+
+    .edu-branch {
+        font-size: 1.08em;
+    }
+
+    .edu-school {
+        font-size: 1.12em;
+    }
+
+    .edu-logo {
+        width: 34px;
+        height: 34px;
+    }
+
+    /* Consistent vertical flow for all sections below the hero */
+    .section-block {
+        width: calc(100% - 40px);
+        margin: 72px auto 0;
+    }
+
+    #mp {
+        margin-top: 112px;
+    }
+
+    #reach {
+        margin-bottom: 40px;
+    }
+
+    .site-footer {
+        width: calc(100% - 40px);
+        margin: 40px auto 36px;
+        padding-top: 22px;
+        gap: 14px;
+    }
+
+    .footer-gear {
+        width: clamp(96px, 28vw, 128px);
+    }
+
+    .section-heading {
+        font-size: clamp(28px, 7.6vw, 38px);
+    }
+
+    .ascii-gear {
+        align-self: center;
+        width: min(190px, 52vw);
+    }
+
+    .wido-list {
+        margin-left: 0;
+        margin-top: 8px;
+    }
+
+    .robo-screen {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .robo-face {
+        font-size: clamp(10px, 3vw, 15px);
+    }
+
     .projects,
     .reach-row {
         grid-template-columns: 1fr;
     }
-    .top-socials {
-        left: 20px;
-        translate: none;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #pcb, .nav, #hero span, #edu, .ascii-portrait {
+    #pcb, #pcb-mobile, .nav, #hero span, #edu, .ascii-portrait {
         animation: none;
     }
     .reveal, .wido-line {

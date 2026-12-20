@@ -511,7 +511,7 @@ class PCB {
         t.setAttribute("dominant-baseline", "central");
         t.setAttribute("fill", color);
         t.setAttribute("stroke", "none");
-        t.setAttribute("font-family", "Arial, sans-serif");
+        t.setAttribute("font-family", '"Space Grotesk", "Inter", sans-serif');
         t.setAttribute("font-size", size);
         t.textContent = str;
 
@@ -1117,6 +1117,66 @@ if (typeof window !== "undefined") window.PCB = PCB;
 // Delete this block when you use the library in your own pages.
 // ------------------------------------------------------------------
 
+function bindSwitchHandler(svgEl) {
+    if (!svgEl || svgEl.dataset.switchBound === "1") return;
+    svgEl.dataset.switchBound = "1";
+
+    svgEl.addEventListener("componentClick", (e) => {
+        if (e.detail.name === "switch") {
+            const on = e.detail.active;
+            document.body.classList.toggle("lamp-on", on);
+
+            document.querySelectorAll(
+                "#pcb .pcb-component-led, #pcb .pcb-component-lamp, " +
+                "#pcb-mobile .pcb-component-led, #pcb-mobile .pcb-component-lamp, " +
+                "#pcb-highlight .pcb-component-led, #pcb-highlight .pcb-component-lamp"
+            ).forEach((el) => el.classList.toggle("active", on));
+            document.querySelectorAll(
+                "#pcb .pcb-component-switch, #pcb-mobile .pcb-component-switch, #pcb-highlight .pcb-component-switch"
+            ).forEach((el) => el.classList.toggle("active", on));
+
+            document.querySelectorAll("#wido .wido-line").forEach((line) => {
+                if (!line.dataset.sw) line.dataset.sw = line.innerHTML;
+                line.innerHTML = on ? (line.dataset.hw || line.dataset.sw) : line.dataset.sw;
+            });
+
+            const miniEl = document.getElementById("mini-pcb");
+            if (miniEl) {
+                if (on) {
+                    runMiniCircuit(miniEl);
+                } else {
+                    miniEl.classList.remove("running");
+                    miniEl.replaceChildren();
+                }
+            }
+        }
+    });
+}
+
+function attachPulseDots(pcb, delayStep = 0.4) {
+    pcb.finished.then(() => {
+        pcb.svg.querySelectorAll(".pcb-wire path").forEach((path, idx) => {
+            const d = path.getAttribute("d");
+            const len = path.getTotalLength();
+            if (!d || len < 10) return;
+
+            const dot = pcb.createSVG("circle");
+            dot.setAttribute("class", "pcb-pulse");
+            dot.setAttribute("r", "4");
+            dot.style.offsetPath = `path("${d}")`;
+            dot.style.animationDuration = `${Math.max(2.8, len / 65).toFixed(2)}s`;
+            dot.style.animationDelay = `${(idx * delayStep).toFixed(2)}s`;
+            pcb.svg.appendChild(dot);
+        });
+    });
+}
+
+function syncCircuitState(svgEl) {
+    if (!svgEl || !document.body.classList.contains("lamp-on")) return;
+    svgEl.querySelectorAll(".pcb-component-switch, .pcb-component-led, .pcb-component-lamp")
+        .forEach((el) => el.classList.add("active"));
+}
+
 function drawCircuit() {
     const svgEl = document.getElementById("pcb");
     if (!svgEl) return;
@@ -1156,22 +1216,8 @@ function drawCircuit() {
     pcb.forward(30).right(45).forward(60).right(45).forward(200).resistor("").forward(50).resistor("").forward(50).diode("").forward(100).right(45).forward(60).right(45).forward(50);
 
     pcb.draw(3.5);
-
-    pcb.finished.then(() => {
-        pcb.svg.querySelectorAll(".pcb-wire path").forEach((path, idx) => {
-            const d = path.getAttribute("d");
-            const len = path.getTotalLength();
-            if (!d || len < 10) return;
-
-            const dot = pcb.createSVG("circle");
-            dot.setAttribute("class", "pcb-pulse");
-            dot.setAttribute("r", "4");
-            dot.style.offsetPath = `path("${d}")`;
-            dot.style.animationDuration = `${Math.max(2.8, len / 65).toFixed(2)}s`;
-            dot.style.animationDelay = `${(idx * 0.4).toFixed(2)}s`;
-            pcb.svg.appendChild(dot);
-        });
-    });
+    attachPulseDots(pcb, 0.4);
+    syncCircuitState(pcb.svg);
 
     const box = pcb.svg.getBBox();
     const H = Math.ceil(box.y + box.height + 20);     // +20 = stroke/safety padding
@@ -1181,33 +1227,115 @@ function drawCircuit() {
     pcb.svg.style.aspectRatio = `1440 / ${H}`;
 
     document.dispatchEvent(new CustomEvent("pcb:redrawn"));
+    bindSwitchHandler(pcb.svg);
+}
 
-    pcb.svg.addEventListener("componentClick", (e) => {
-        if (e.detail.name === "switch") {
-            const on = e.detail.active;
-            document.body.classList.toggle("lamp-on", on);
+// Dedicated vertical PCB layout for mobile view (<= 780px)
+let mobileSwitchY = null;
 
-            document.querySelectorAll("#pcb .pcb-component-led, #pcb .pcb-component-lamp, #pcb-highlight .pcb-component-led, #pcb-highlight .pcb-component-lamp")
-                .forEach((el) => el.classList.toggle("active", on));
-            document.querySelectorAll("#pcb-highlight .pcb-component-switch")
-                .forEach((el) => el.classList.toggle("active", on));
+function getMobileLayoutTop(el) {
+    let y = 0;
+    for (let n = el; n; n = n.offsetParent) y += n.offsetTop;
+    return y;
+}
 
-            document.querySelectorAll("#wido .wido-line").forEach((line) => {
-                if (!line.dataset.sw) line.dataset.sw = line.innerHTML;
-                line.innerHTML = on ? (line.dataset.hw || line.dataset.sw) : line.dataset.sw;
-            });
+function computeMobileSwitchY(svgEl) {
+    const svgWidth = svgEl.getBoundingClientRect().width || window.innerWidth;
+    const scale = 480 / svgWidth;
+    const widoEl = document.getElementById("wido");
+    const mpEl = document.getElementById("mp");
 
-            const miniEl = document.getElementById("mini-pcb");
-            if (miniEl) {
-                if (on) {
-                    runMiniCircuit(miniEl);
-                } else {
-                    miniEl.classList.remove("running");
-                    miniEl.replaceChildren();
-                }
-            }
-        }
+    if (widoEl && mpEl) {
+        const widoBottom = getMobileLayoutTop(widoEl) + widoEl.offsetHeight;
+        const mpTop = getMobileLayoutTop(mpEl);
+        return Math.round(((widoBottom + mpTop) / 2) * scale);
+    }
+
+    return 2240;
+}
+
+function drawMobileCircuit({ instant = false } = {}) {
+    const svgEl = document.getElementById("pcb-mobile");
+    if (!svgEl) return;
+
+    const switchY = computeMobileSwitchY(svgEl);
+    mobileSwitchY = switchY;
+
+    const pcb = new PCB("pcb-mobile", {
+        viewBox: "0 0 480 3600",
+        color: "#313238",
+        width: 4.5,
+        fontSize: 12,
+        activeColor: "#313238"
     });
+
+    if (instant) pcb.instant();
+
+    pcb.svg.setAttribute("preserveAspectRatio", "xMidYMin meet");
+
+    // Upper hero PCB layout kept identical, with switch and lamp removed
+    pcb.moveTo(95, 0).setHeading(90).penDown().mark("m-start");
+    pcb.forward(55).right(45).forward(70).left(45).forward(180).resistor("").forward(90);
+    pcb.left(45).forward(90).left(45).forward(110).diode("").forward(110);
+    pcb.right(45).forward(45).right(45).forward(130); // arrives around (412, 755)
+    pcb.right(45).forward(45).right(45); // arrives around (352, 815), heading 180 (left)
+    pcb.forward(280); // plain trace (switch and lamp removed from hero)
+    pcb.left(45).forward(45).left(45); // heading 90 (down) along left edge
+    pcb.forward(380).diode("").forward(120);
+    pcb.left(45).forward(70).left(45).forward(160).resistor("").forward(60);
+    pcb.right(45).forward(55).right(45).forward(300).capacitor("").forward(360);
+    pcb.forward(280).diode("").forward(180);
+    pcb.right(45).forward(55).right(45).forward(120);
+    pcb.penUp();
+
+    // Upper-right edge trace balancing the portrait
+    pcb.moveTo(385, 0).setHeading(90).penDown().mark("m-right");
+    pcb.forward(45).left(45).forward(70).right(45).forward(150).capacitor("C1").forward(90);
+    pcb.right(45).forward(75).left(45).forward(80);
+    pcb.penUp();
+
+    // Dedicated interactive switch + lamp trace centered right after #wido and its robo-screen
+    pcb.moveTo(0, switchY - 40).setHeading(0).penDown().mark("m-switch");
+    pcb.forward(25).right(45).forward(56.57).left(45);
+    pcb.forward(60).lamp("").forward(45).switch("Click").forward(60);
+    pcb.right(45).forward(56.57).left(45).forward(50);
+    pcb.penUp();
+
+    // Lower-left edge accent framing projects section (#mp)
+    const mpTraceY = Math.max(switchY + 120, 2320);
+    pcb.moveTo(0, mpTraceY).setHeading(0).penDown().mark("m-mp");
+    pcb.forward(24).right(45).forward(42).right(45).forward(180).resistor("").forward(150);
+    pcb.left(45).forward(42).left(45).forward(90);
+    pcb.penUp();
+
+    // Minimal trace down the outer right edge of #reach, exiting cleanly off the left edge above the footer & gear
+    const footerEl = document.querySelector(".site-footer");
+    const svgScale = 480 / (svgEl.getBoundingClientRect().width || window.innerWidth);
+    const reachTraceY = Math.max(mpTraceY + 560, 2880);
+    const bottomRailY = footerEl
+        ? Math.max(reachTraceY + 260, Math.round((getMobileLayoutTop(footerEl) - 18) * svgScale))
+        : reachTraceY + 620;
+    const reachDrop = Math.max(100, bottomRailY - reachTraceY - 60 - 80);
+
+    pcb.moveTo(480, reachTraceY).setHeading(180).penDown().mark("m-reach");
+    pcb.forward(24).left(45).forward(42).left(45);
+    pcb.forward(reachDrop / 2).capacitor("").forward(reachDrop / 2);
+    pcb.right(45).forward(42).right(45).forward(400);
+    pcb.penUp();
+
+    pcb.draw(instant ? 0 : 3.0);
+    attachPulseDots(pcb, 0.35);
+    syncCircuitState(pcb.svg);
+
+    const box = pcb.svg.getBBox();
+    const maxDocH = Math.ceil((document.documentElement.scrollHeight - 40) * (480 / (svgEl.getBoundingClientRect().width || window.innerWidth)));
+    const H = Math.min(Math.max(maxDocH, 1200), Math.ceil(box.y + box.height + 24));
+    pcb.svg.setAttribute("viewBox", `0 0 480 ${H}`);
+    pcb.svg.style.width = "100%";
+    pcb.svg.style.height = "auto";
+    pcb.svg.style.aspectRatio = `480 / ${H}`;
+
+    bindSwitchHandler(pcb.svg);
 }
 
 function runMiniCircuit(svgEl) {
@@ -1244,9 +1372,54 @@ function runMiniCircuit(svgEl) {
     });
 }
 
+function initResponsiveCircuit() {
+    const mobileMQ = window.matchMedia("(max-width: 780px)");
+    let desktopDrawn = false;
+    let mobileDrawn = false;
+
+    const renderForViewport = () => {
+        if (mobileMQ.matches) {
+            if (!mobileDrawn) {
+                mobileDrawn = true;
+                drawMobileCircuit();
+            } else {
+                syncCircuitState(document.getElementById("pcb-mobile"));
+            }
+        } else {
+            if (!desktopDrawn) {
+                desktopDrawn = true;
+                drawCircuit();
+            } else {
+                syncCircuitState(document.getElementById("pcb"));
+                document.dispatchEvent(new CustomEvent("pcb:redrawn"));
+            }
+        }
+    };
+
+    renderForViewport();
+    if (mobileMQ.addEventListener) {
+        mobileMQ.addEventListener("change", renderForViewport);
+    } else if (mobileMQ.addListener) {
+        mobileMQ.addListener(renderForViewport);
+    }
+
+    // Re-center the mobile switch/lamp once async portrait finishes sizing the page
+    const relayoutMobile = () => {
+        if (!mobileMQ.matches || !mobileDrawn) return;
+        const svgEl = document.getElementById("pcb-mobile");
+        if (!svgEl) return;
+        const nextY = computeMobileSwitchY(svgEl);
+        if (mobileSwitchY === null || Math.abs(nextY - mobileSwitchY) > 12) {
+            drawMobileCircuit({ instant: true });
+        }
+    };
+    window.addEventListener("pcb:relayout", relayoutMobile);
+    window.addEventListener("resize", relayoutMobile);
+}
+
 if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", drawCircuit);
+    document.addEventListener("DOMContentLoaded", initResponsiveCircuit);
 } else {
-    drawCircuit();
+    initResponsiveCircuit();
 }
 

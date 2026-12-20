@@ -98,12 +98,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Forward clicks to the PCB switch even when transparent z-index: 2 wrappers sit above it
     document.addEventListener("click", (e) => {
-        if (e.target.closest("a, button, input, textarea, select, #pcb .pcb-component-switch")) return;
+        const switchSelector = "#pcb .pcb-component-switch, #pcb-mobile .pcb-component-switch";
+        if (e.target.closest(`a, button, input, textarea, select, ${switchSelector}`)) return;
 
         const hit = document.elementsFromPoint(e.clientX, e.clientY)
-            .find((el) => el.closest("#pcb .pcb-component-switch"));
+            .find((el) => el.closest(switchSelector));
 
-        const sw = hit?.closest("#pcb .pcb-component-switch");
+        const sw = hit?.closest(switchSelector);
         if (sw) {
             sw.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         }
@@ -395,7 +396,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const rows = Math.floor(size / cellH);
         const half = size / 2;
 
-        gctx.font = `700 ${Math.round(8 * Math.max(0.85, scale))}px Consolas, 'Courier New', monospace`;
+        const gearFont = `700 ${Math.round(8 * Math.max(0.85, scale))}px "Consolas", monospace`;
+        gctx.font = gearFont;
+        if (document.fonts && document.fonts.load) {
+            document.fonts.load(gearFont).catch(() => {});
+        }
         gctx.textAlign = "center";
         gctx.textBaseline = "middle";
 
